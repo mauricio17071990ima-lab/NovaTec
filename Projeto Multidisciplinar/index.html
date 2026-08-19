@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaTec v5.0 - Plataforma Interativa Fullscreen</title>
+
+  <!-- Biblioteca de Confete -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       NOVATEC v5.0 - DESIGN SYSTEM ULTRANEON & MODERN GLASSMORPHISM
+       ========================================================================== */
+    :root {
+      --bg-dark: #0a0814;
+      --bg-sidebar: #120e24;
+      --card-bg: #181330;
+      --card-hover: #221c42;
+      --card-border: #2e2654;
+      
+      --primary-neon: #00f0ff;
+      --primary-glow: rgba(0, 240, 255, 0.4);
+      --primary-dark: #007280;
+
+      --accent-purple: #b5179e;
+      --accent-purple-glow: rgba(181, 23, 158, 0.4);
+      --accent-orange: #ff9e00;
+      --accent-green: #00f5d4;
+      --accent-green-glow: rgba(0, 245, 212, 0.4);
+      --accent-red: #ff0055;
+
+      --text-main: #f8fafc;
+      --text-muted: #8b85b1;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+
+      --shadow-neon: 0 0 20px rgba(0, 240, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Scrollbar Personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--card-border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-neon);
+    }
+
+    /* Sistema de Notificações Toast UI - CENTRALIZADO INFERIOR */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: rgba(24, 19, 48, 0.95);
+      border: 1px solid var(--primary-neon);
+      color: var(--text-main);
+      padding: 16px 28px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), var(--shadow-neon);
+      backdrop-filter: blur(10px);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      animation: slideUp 0.3s ease-out forwards, fadeOut 0.3s 3.7s forwards;
+      pointer-events: auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* Modal Generico e de Confirmacao */
+    .custom-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(10, 8, 20, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .custom-modal-box {
+      background: linear-gradient(145deg, var(--card-bg), #110d24);
+      border: 1px solid var(--primary-neon);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+    }
+
+    .custom-modal-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+      color: var(--primary-neon);
+      margin-bottom: 12px;
+    }
+
+    .custom-modal-text {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .custom-modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* MODAL DE AUTENTICAÇÃO */
+    .auth-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(10, 8, 20, 0.92);
+      backdrop-filter: blur(16px);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: linear-gradient(145deg, var(--card-bg), #110d24);
+      border: 1px solid var(--primary-neon);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 60%);
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    .auth-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.5rem;
+      color: var(--primary-neon);
+      text-shadow: 0 0 15px var(--primary-glow);
+      margin-bottom: 8px;
+    }
+
+    .auth-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary-neon);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(10, 8, 20, 0.8);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary-neon);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+    }
+
+    /* Estrutura Principal Fullscreen */
+    .app-container {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar Lateral */
+    .sidebar {
+      width: 300px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 20px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary-neon);
+      text-shadow: 0 0 15px var(--primary-glow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-profile-badge {
+      background: linear-gradient(135deg, var(--card-bg), rgba(34, 28, 66, 0.6));
+      border: 1px solid var(--card-border);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-name-text {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--primary-neon);
+    }
+
+    .logout-btn {
+      background: rgba(255, 0, 85, 0.1);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.25s;
+      border: 1px solid transparent;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      background: var(--card-bg);
+      color: var(--primary-neon);
+      border-color: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Dashboard Central */
+    .main-content {
+      flex: 1;
+      height: 100%;
+      overflow-y: auto;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .user-welcome h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.4rem;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Barra de Progresso do Nível */
+    .xp-progress-container {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(10, 8, 20, 0.6);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary-neon), var(--accent-green));
+      box-shadow: 0 0 10px var(--primary-glow);
+      transition: width 0.4s ease;
+    }
+
+    /* Grid do Dashboard */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 28px;
+    }
+
+    /* Hero Banner com Mascote Capivara */
+    .hero-box {
+      background: linear-gradient(135deg, #181330 0%, #2a204d 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-box::after {
+      content: '';
+      position: absolute;
+      right: -20px;
+      bottom: -20px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, var(--accent-purple-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .capi-container {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .capi-svg-container {
+      width: 150px;
+      height: 150px;
+      filter: drop-shadow(0 0 20px var(--primary-glow));
+      animation: floatCapi 3.5s ease-in-out infinite;
+    }
+
+    @keyframes floatCapi {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: -30px;
+      right: -40px;
+      background: var(--primary-neon);
+      color: var(--bg-dark);
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 240, 255, 0.3);
+      white-space: nowrap;
+      animation: pulseBubble 2s infinite alternate;
+    }
+
+    @keyframes pulseBubble {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .hero-text h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: var(--primary-neon);
+      margin-bottom: 8px;
+    }
+
+    .hero-text p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    /* Grid de Categorias Expandida */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .category-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--primary-neon);
+      background: var(--card-hover);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), var(--shadow-neon);
+    }
+
+    .category-icon { font-size: 2.5rem; }
+    .category-title { font-size: 1.25rem; font-weight: 800; }
+    .category-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.4; }
+
+    .level-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--primary-neon);
+      color: var(--primary-neon);
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    /* Widgets Laterais */
+    .side-widgets {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .widget-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .widget-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-purple);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Timer TDAH */
+    .focus-timer {
+      background: rgba(181, 23, 158, 0.08);
+      border: 1px solid var(--accent-purple);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .timer-display {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.8rem;
+      color: var(--accent-purple);
+      margin: 6px 0;
+      text-shadow: 0 0 12px var(--accent-purple-glow);
+    }
+
+    .timer-btn {
+      background: var(--accent-purple);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.2s;
+    }
+
+    .timer-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Badges / Conquistas */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .badge-card {
+      background: rgba(10, 8, 20, 0.5);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.4;
+      transition: all 0.3s;
+    }
+
+    .badge-card.unlocked {
+      opacity: 1;
+      border-color: var(--accent-orange);
+      background: rgba(255, 158, 0, 0.08);
+      box-shadow: 0 0 15px rgba(255, 158, 0, 0.15);
+    }
+
+    .badge-icon { font-size: 1.6rem; }
+    .badge-info h4 { font-size: 0.85rem; font-weight: 800; }
+    .badge-info p { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Botões Tech */
+    .btn-tech {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 28px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: var(--primary-neon);
+      color: var(--bg-dark);
+      box-shadow: 0 6px 20px var(--primary-glow);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px var(--primary-glow);
+      background: #33f3ff;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-main);
+      color: var(--text-main);
+    }
+
+    .btn-primary:disabled {
+      background: var(--card-border);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* OVERLAY DA LIÇÃO FULLSCREEN */
+    .lesson-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-dark);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      padding: 40px;
+      overflow-y: auto;
+    }
+
+    .lesson-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 30px;
+      width: 100%;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .close-btn {
+      font-size: 2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover { color: var(--accent-red); }
+
+    .progress-track {
+      flex: 1;
+      height: 16px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-green), var(--primary-neon));
+      box-shadow: 0 0 12px var(--accent-green-glow);
+      transition: width 0.3s ease;
+    }
+
+    .lesson-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .task-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      width: 100%;
+      text-align: center;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .task-type-badge {
+      display: inline-block;
+      background: rgba(181, 23, 158, 0.15);
+      border: 1px solid var(--accent-purple);
+      color: var(--accent-purple);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .task-question {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    /* Área de Solução do Desafio */
+    .target-drop-area {
+      min-height: 90px;
+      border: 2px dashed var(--card-border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 24px 0;
+      padding: 16px;
+      background: rgba(10, 8, 20, 0.4);
+      transition: border-color 0.2s;
+    }
+
+    .target-drop-area.active {
+      border-color: var(--primary-neon);
+    }
+
+    .options-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* Chips e Botões dos Desafios */
+    .block-chip {
+      background: linear-gradient(145deg, #251f42, #1c1735);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 16px 28px;
+      border-radius: var(--radius-md);
+      font-size: 1.4rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .block-chip:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-neon);
+      color: var(--primary-neon);
+    }
+
+    .block-chip.used {
+      opacity: 0.2;
+      pointer-events: none;
+      transform: none;
+    }
+
+    /* Opções do Quiz Multi-Escolha */
+    .quiz-option-btn {
+      width: 100%;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      color: var(--text-main);
+      padding: 18px 24px;
+      border-radius: var(--radius-md);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .quiz-option-btn:hover {
+      border-color: var(--primary-neon);
+      background: var(--card-hover);
+    }
+
+    .quiz-option-btn.selected {
+      border-color: var(--primary-neon);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .lesson-footer-bar {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .feedback-msg {
+      display: none;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      padding: 14px 28px;
+      border-radius: var(--radius-md);
+      width: 100%;
+      text-align: center;
+    }
+
+    .feedback-msg.correct {
+      background: rgba(0, 245, 212, 0.15);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .feedback-msg.wrong {
+      background: rgba(255, 0, 85, 0.15);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    @media (max-width: 900px) {
+      .app-container { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; padding: 20px; }
+      .nav-menu { flex-direction: row; margin-top: 10px; overflow-x: auto; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .hero-box { flex-direction: column; text-align: center; }
+      .speech-bubble { top: -20px; right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTAINER DE NOTIFICAÇÕES (TOASTS) -->
+  <div id="toast-container"></div>
+
+  <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO -->
+  <div id="confirm-modal" class="custom-modal-overlay hidden">
+    <div class="custom-modal-box">
+      <div class="custom-modal-title" id="confirm-title">Confirmar</div>
+      <p class="custom-modal-text" id="confirm-msg">Tem certeza que deseja prosseguir?</p>
+      <div class="custom-modal-actions">
+        <button class="btn-tech btn-secondary" onclick="fecharModalConfirmacao(false)">Cancelar</button>
+        <button class="btn-tech btn-primary" onclick="fecharModalConfirmacao(true)">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONCLUÍDO DA LIÇÃO -->
+  <div id="congratulations-modal" class="custom-modal-overlay hidden">
+    <div class="custom-modal-box">
+      <div style="font-size: 3.5rem; margin-bottom: 10px;">🎉</div>
+      <div class="custom-modal-title">Módulo Concluído!</div>
+      <p class="custom-modal-text">Você mandou muito bem! Seus pontos de XP foram salvos no seu perfil.</p>
+      <button class="btn-tech btn-primary" onclick="fecharModalConclusao()">CONTINUAR 🚀</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICAÇÃO -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-title"> NovaTec</div>
+      <p class="auth-sub">Entre ou crie seu perfil para salvar o progresso, desbloquear insígnias e evoluir no ranking!</p>
+
+      <div class="input-group">
+        <label for="username-input">Seu Nome / Apelido Tech:</label>
+        <input type="text" id="username-input" class="input-field" placeholder="Ex: CapiDev" maxlength="15">
+      </div>
+
+      <button class="btn-tech btn-primary" onclick="criarOuCarregarConta()">
+        ENTRAR NO NOVATEC 
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTAINER PRINCIPAL FULLSCREEN -->
+  <div class="app-container">
+
+    <!-- SIDEBAR LATERAL -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-logo">
+           NovaTec
+        </div>
+
+        <div class="user-profile-badge">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">DEV LOGADO:</div>
+            <div class="user-name-text" id="user-display-name">Carregando...</div>
+          </div>
+          <button class="logout-btn" onclick="trocarConta()">Trocar</button>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-item active">🚀 Painel Geral</div>
+          <div class="nav-item" onclick="mostrarToast('🧩 Trilhas TDAH ativas com exercícios de foco!')">🧩 Trilhas TDAH</div>
+          <div class="nav-item" onclick="mostrarToast('🏆 Complete os módulos para liberar novas insígnias!')">🏆 Conquistas</div>
+          <div class="nav-item" onclick="mostrarToast('⏱️ Timer Pomodoro disponível no painel lateral.')">⏱️ Timer de Foco</div>
+        </nav>
+      </div>
+
+      <div style="font-size:0.8rem; color:var(--text-muted); text-align:center; font-weight:700;">
+        NovaTec v5.0 • Progresso Salvo
+      </div>
+    </aside>
+
+    <!-- DASHBOARD CENTRAL -->
+    <main class="main-content">
+      
+      <header class="top-bar">
+        <div class="user-welcome">
+          <h1>Central de Aprendizado</h1>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">🧠 <span id="xp-display">0</span> XP</div>
+          <div class="stat-card">🔥 <span id="streak-display">1</span> Dias Seguidos</div>
+          <div class="stat-card">⭐ Nível <span id="level-display">1</span></div>
+        </div>
+      </header>
+
+      <!-- Barra de Progresso Real de XP para o Próximo Nível -->
+      <div class="xp-progress-container">
+        <div class="xp-labels">
+          <span>Progresso do Nível Atual</span>
+          <span id="xp-progress-text">0 / 50 XP</span>
+        </div>
+        <div class="xp-bar-track">
+          <div class="xp-bar-fill" id="xp-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Layout do Dashboard -->
+      <div class="dashboard-grid">
+        
+        <!-- Coluna Esquerda Principal -->
+        <div>
+          <!-- Banner Hero com Mascote Capivara -->
+          <div class="hero-box">
+            <div class="capi-container">
+              <div class="speech-bubble" id="capi-speech">Bora programar? 🦫</div>
+              <div class="capi-svg-container">
+                <svg viewBox="0 0 200 200" width="100%" height="100%">
+                  <ellipse cx="100" cy="115" rx="65" ry="50" fill="#a66a38" />
+                  <circle cx="60" cy="85" r="16" fill="#8d5428" />
+                  <ellipse cx="120" cy="120" rx="45" ry="35" fill="#bc7a43" />
+                  <ellipse cx="150" cy="110" rx="8" ry="6" fill="#3a1e05" />
+                  <path d="M 150 116 L 150 124" stroke="#3a1e05" stroke-width="3" />
+                  <rect x="75" y="85" width="35" height="25" rx="5" fill="#0f0d1a" stroke="#00f0ff" stroke-width="4"/>
+                  <rect x="115" y="85" width="35" height="25" rx="5" fill="#0f0d1a" stroke="#00f0ff" stroke-width="4"/>
+                  <line x1="110" y1="97" x2="115" y2="97" stroke="#00f0ff" stroke-width="4"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="hero-text">
+              <h2>Aprimore suas habilidades!</h2>
+              <p>Escolha um dos módulos abaixo. Complete quizzes, monte códigos e ordene sílabas para subir de nível!</p>
+              <button class="btn-tech btn-primary" onclick="iniciarCategoria('tecnologia')">
+                DESAFIO RÁPIDO 
+              </button>
+            </div>
+          </div>
+
+          <!-- Módulos de Aprendizado Expandidos -->
+          <h3 style="margin-top: 32px; font-family:'Fredoka'; font-size:1.6rem;">Trilhas de Aprendizado</h3>
+          <div class="categories-grid">
+            
+            <div class="category-card" onclick="iniciarCategoria('tecnologia')">
+              <span class="level-badge">NÍVEL 1</span>
+              <div class="category-icon">💻</div>
+              <div class="category-title">Tecnologia & Dados</div>
+              <div class="category-desc">Aprenda termos essenciais da era digital e sistemas.</div>
+            </div>
+
+            <div class="category-card" onclick="iniciarCategoria('logica')">
+              <span class="level-badge">NÍVEL 1</span>
+              <div class="category-icon">🧩</div>
+              <div class="category-title">Lógica & Algoritmos</div>
+              <div class="category-desc">Ordene sequências de código e soluções passo a passo.</div>
+            </div>
+
+            <div class="category-card" onclick="iniciarCategoria('quiz_tech')">
+              <span class="level-badge">QUIZ NÍVEL 2</span>
+              <div class="category-icon">❓</div>
+              <div class="category-title">Desafio de Perguntas</div>
+              <div class="category-desc">Testes conceituais sobre computação e inovação.</div>
+            </div>
+
+            <div class="category-card" onclick="iniciarCategoria('astronomia')">
+              <span class="level-badge">NÍVEL 2</span>
+              <div class="category-icon">🚀</div>
+              <div class="category-title">Astronomia & Espaço</div>
+              <div class="category-desc">Conceitos sobre o universo, planetas e órbitas.</div>
+            </div>
+
+            <div class="category-card" onclick="iniciarCategoria('natureza')">
+              <span class="level-badge">SUSTENTÁVEL</span>
+              <div class="category-icon">🌍</div>
+              <div class="category-title">Eco & Natureza</div>
+              <div class="category-desc">Recursos energéticos e elementos da Terra.</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Coluna Direita (Widgets) -->
+        <div class="side-widgets">
+          
+          <div class="widget-card">
+            <div class="widget-title">
+              ⏱️ Timer de Foco TDAH
+            </div>
+            <div class="focus-timer">
+              <span style="font-size:0.85rem; color:var(--text-muted); font-weight:700;">Sessão de Estudos Recomendada:</span>
+              <div class="timer-display" id="timer-display">15:00</div>
+              <button class="timer-btn" id="timer-toggle-btn" onclick="toggleTimer()">Iniciar Timer</button>
+            </div>
+          </div>
+
+          <div class="widget-card">
+            <div class="widget-title">
+              🏆 Insígnias Desbloqueadas
+            </div>
+            <div class="badges-grid">
+              <div id="badge-1" class="badge-card">
+                <div class="badge-icon">🌱</div>
+                <div class="badge-info">
+                  <h4>Iniciante</h4>
+                  <p>Criou a conta</p>
+                </div>
+              </div>
+              <div id="badge-2" class="badge-card">
+                <div class="badge-icon">🎯</div>
+                <div class="badge-info">
+                  <h4>Foco Total</h4>
+                  <p>Alcançou 50 XP</p>
+                </div>
+              </div>
+              <div id="badge-3" class="badge-card">
+                <div class="badge-icon">🧠</div>
+                <div class="badge-info">
+                  <h4>Expert</h4>
+                  <p>Chegou ao Nível 2</p>
+                </div>
+              </div>
+              <div id="badge-4" class="badge-card">
+                <div class="badge-icon">⚡</div>
+                <div class="badge-info">
+                  <h4>Mestre Nova</h4>
+                  <p>Alcançou 200 XP</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- TELA OVERLAY DE LIÇÃO FULLSCREEN -->
+  <section id="lesson-screen" class="lesson-screen hidden">
+    
+    <div class="lesson-header">
+      <span class="close-btn" onclick="fecharLicao()">✕</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="lesson-content">
+      <div class="task-card">
+        <span class="task-type-badge" id="task-type-label">Desafio</span>
+        <div style="font-size: 3.8rem; margin-bottom: 12px;" id="task-icon">💻</div>
+        <h2 class="task-question" id="task-question-text">Forme a palavra correspondente:</h2>
+
+        <button id="pronounce-btn" onclick="falarDica()" style="background:none; border:none; color:var(--primary-neon); cursor:pointer; font-weight:800; margin-top:4px; font-size:1rem; display:inline-flex; align-items:center; gap:6px;">
+          🔊 Ouvir Dica de Áudio
+        </button>
+
+        <div class="target-drop-area" id="target-drop"></div>
+        <div id="quiz-container" class="hidden" style="display:flex; flex-direction:column; gap:12px; margin-top:20px;"></div>
+      </div>
+
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+
+    <footer class="lesson-footer-bar">
+      <div id="feedback-box" class="feedback-msg"></div>
+      <button class="btn-tech btn-primary" id="check-btn" onclick="validar()" disabled>
+        VERIFICAR RESPOSTA
+      </button>
+    </footer>
+
+  </section>
+
+  <!-- JAVASCRIPT INTEGRADO -->
+  <script>
+    const bancoDesafios = {
+      tecnologia: [
+  { tipo: "silabas", palavra: "INTERNET", silabas: ["IN", "TER", "NET"], icone: "🛜", pergunta: "Que tecnologia conecta bilhões de dispositivos globalmente?" },
+  { tipo: "silabas", palavra: "SISTEMA", silabas: ["SIS", "TE", "MA"], icone: "💻", pergunta: "Monte a palavra sobre organização de dados:" },
+  { tipo: "silabas", palavra: "CIRCUITO", silabas: ["CIR", "CUI", "TO"], icone: "⚡", pergunta: "Caminho por onde passa a corrente elétrica:" },
+  { tipo: "silabas", palavra: "ROBOTICA", silabas: ["RO", "BO", "TI", "CA"], icone: "🤖", pergunta: "Área da tecnologia sobre máquinas autônomas:" },
+  { tipo: "silabas", palavra: "CONEXAO", silabas: ["CO", "NE", "XAO"], icone: "🔗", pergunta: "Ligação entre computadores na rede:" },
+  // --- Novas perguntas adicionadas abaixo ---
+  { tipo: "silabas", palavra: "SOFTWARE", silabas: ["SOFT", "WA", "RE"], icone: "💾", pergunta: "Conjunto de programas, instruções e regras que fazem o computador funcionar:" },
+  { tipo: "silabas", palavra: "ALGORITMO", silabas: ["AL", "GO", "RIT", "MO"], icone: "🧮", pergunta: "Sequência de passos lógicos e bem definidos para resolver um problema:" },
+  { tipo: "silabas", palavra: "BATERIA", silabas: ["BA", "TE", "RI", "A"], icone: "🔋", pergunta: "Componente que armazena e fornece energia química para dispositivos portáteis:" },
+  { tipo: "silabas", palavra: "SATELITE", silabas: ["SA", "TE", "LI", "TE"], icone: "🛰️", pergunta: "Equipamento na órbita da Terra que envia sinais de TV, internet e GPS:" },
+  { tipo: "silabas", palavra: "CELULAR", silabas: ["CE", "LU", "LAR"], icone: "📱", pergunta: "Aparelho portátil usado para comunicação por voz, mensagens e navegação na web:" }
+],
+      logica: [
+        { tipo: "sequencia", blocos: ["SE", "ENTAO", "FIM"], respostaCorreta: "SE ELIF SENAO", blocosAlternativos: ["SE", "ELIF", "SENAO"], icone: "🧩", pergunta: "Ordene a estrutura condicional lógica correta:" },
+        { tipo: "silabas", palavra: "ALGORITMO", silabas: ["AL", "GO", "RIT", "MO"], icone: "🔢", pergunta: "Passo a passo lógico para resolver um problema:" },
+        { tipo: "silabas", palavra: "MATRIZ", silabas: ["MA", "TRIZ"], icone: "🧮", pergunta: "Estrutura de dados organizada em linhas e colunas:" }
+      ],
+      quiz_tech: [
+  { 
+    tipo: "quiz", 
+    icone: "🧠", 
+    pergunta: "Qual das opções é uma linguagem usada no desenvolvimento WEB?", 
+    opcoes: ["JavaScript", "Gasolina", "Teclado", "Bluetooth"], 
+    correta: 0 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "💾", 
+    pergunta: "Qual componente é responsável pelo armazenamento permanente de arquivos?", 
+    opcoes: ["Memória RAM", "Disco Rígido (SSD/HD)", "Placa de Vídeo", "Fonte de Energia"], 
+    correta: 1 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "🌐", 
+    pergunta: "O que significa a sigla HTML na programação?", 
+    opcoes: ["High Technology Main Language", "HyperText Markup Language", "Home Tool Maker Line", "Host Technical Mode Logic"], 
+    correta: 1 
+  },
+  // --- Novas perguntas adicionadas abaixo ---
+  { 
+    tipo: "quiz", 
+    icone: "🔒", 
+    pergunta: "Qual é a principal função de um antivírus no computador?", 
+    opcoes: ["Deixar a internet mais rápida", "Aumentar a memória do PC", "Detectar e eliminar programas maliciosos", "Limpar a poeira das peças"], 
+    correta: 2 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "☁️", 
+    pergunta: "O que significa 'salvar arquivos na nuvem'?", 
+    opcoes: ["Guardar dados em servidores acessíveis pela internet", "Enviar dados por sinal de fumaça", "Imprimir os arquivos em papel especial", "Armazenar arquivos apenas quando está chovendo"], 
+    correta: 0 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "🖱️", 
+    pergunta: "Qual das alternativas representa apenas periféricos de ENTRADA de dados?", 
+    opcoes: ["Monitor e Caixa de som", "Teclado e Mouse", "Impressora e Projetor", "Placa-mãe e Processador"], 
+    correta: 1 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "🤖", 
+    pergunta: "O que define a Inteligência Artificial (IA) na tecnologia atual?", 
+    opcoes: ["Um robô que limpa a casa fisicamente", "Sistemas que simulam a capacidade humana de pensar e aprender", "A tela sensível ao toque do celular", "O cabo que liga o computador na tomada"], 
+    correta: 1 
+  },
+  { 
+    tipo: "quiz", 
+    icone: "🔌", 
+    pergunta: "Qual a função do Wi-Fi em um dispositivo?", 
+    opcoes: ["Recarregar a bateria sem fio", "Permitir a conexão de rede sem o uso de cabos", "Aumentar o volume dos vídeos", "Tirar fotos em alta resolução"], 
+    correta: 1 
+  }
+],
+
+      astronomia: [
+        { tipo: "silabas", palavra: "GALAXIA", silabas: ["GA", "LA", "XIA"], icone: "🌌", pergunta: "Conjunto massivo de estrelas e planetas:" },
+        { tipo: "silabas", palavra: "ORBITA", silabas: ["OR", "BI", "TA"], icone: "🪐", pergunta: "Trajetória percorrida por um planeta em volta de uma estrela:" },
+        { tipo: "silabas", palavra: "COMETA", silabas: ["CO", "ME", "TA"], icone: "☄️", pergunta: "Corpo celeste feito de gelo e poeira:" }
+      ],
+      natureza: [
+  { 
+    tipo: "silabas", 
+    palavra: "ARVORE", 
+    silabas: ["AR", "VO", "RE"], 
+    icone: "🌳", 
+    pergunta: "Que estrutura da natureza reduz o calor liberando vapor de água, segura o solo com suas raízes e serve de abrigo para os animais?"
+  }, // <--- Faltava esta vírgula aqui
+  { 
+    tipo: "silabas", 
+    palavra: "PLANETA", 
+    silabas: ["PLA", "NE", "TA"], 
+    icone: "🌍", 
+    pergunta: "Nosso lar no sistema solar:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "ENERGIA", 
+    silabas: ["E", "NER", "GIA"], 
+    icone: "☀️", 
+    pergunta: "Recurso limpo gerado pelo sol ou vento:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "CACHOEIRA", 
+    silabas: ["CA", "CHO", "EI", "RA"], 
+    icone: "🌊 ", // Nota: Use o emoji 🌊 ou 🏞️ caso o seu sistema não suporte o emoji de cachoeira  waterfall
+    pergunta: "Queda de água corrente que desce de um rio ou penhasco:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "VULCAO", 
+    silabas: ["VUL", "CAO"], 
+    icone: "🌋", 
+    pergunta: "Abertura na terra que lança lava, cinzas e gases quentes:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "DESERTO", 
+    silabas: ["DE", "SER", "TO"], 
+    icone: "🌵", 
+    pergunta: "Região muito seca, com pouca chuva e grande presença de areia:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "SEMENTE", 
+    silabas: ["SE", "MEN", "TE"], 
+    icone: "🌱", 
+    pergunta: "Pequena parte da planta que cai na terra para dar origem a uma nova vida:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "ARCOIRIS", 
+    silabas: ["AR", "CO", "I", "RIS"], 
+    icone: "🌈", 
+    pergunta: "Arco colorido que aparece no céu quando a luz do sol brilha através da chuva:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "NUVEM", 
+    silabas: ["NU", "VEM"], 
+    icone: "☁️", 
+    pergunta: "Acúmulo de gotículas de água flutuando no céu que gera a chuva:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "ILHA", 
+    silabas: ["IL", "HA"], 
+    icone: "🏝️", 
+    pergunta: "Pedaço de terra que fica completamente cercado por água por todos os lados:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "TORNADO", 
+    silabas: ["TOR", "NA", "DO"], 
+    icone: "🌪️", 
+    pergunta: "Coluna de vento em rotação violenta que se estende das nuvens até o chão:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "MONTANHA", 
+    silabas: ["MON", "TA", "NHA"], 
+    icone: "⛰️", 
+    pergunta: "Grande elevação natural da terra, muito mais alta que as colinas ao redor:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "PANTANAL", 
+    silabas: ["PAN", "TA", "NAL"], 
+    icone: "🐊", 
+    pergunta: "Uma das maiores planícies de inundação contínua do planeta, cheia de rios e jacarés:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "MANGUE", 
+    silabas: ["MAN", "GUE"], 
+    icone: "🦀", 
+    pergunta: "Ecossistema de transição entre a terra e o mar com raízes expostas e muitos caranguejos:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "METEORITO", 
+    silabas: ["ME", "TE", "O", "RI", "TO"], 
+    icone: "☄️", 
+    pergunta: "Pedra do espaço que consegue passar pela atmosfera e cair na superfície da Terra:" 
+  },
+  { 
+    tipo: "silabas", 
+    palavra: "NEBLINA", 
+    silabas: ["NE", "BLI", "NA"], 
+    icone: "🌫️", 
+    pergunta: "Nuvem muito baixa que encosta no chão e diminui a visibilidade nas estradas:" 
+  }
+] // <--- Removido o o ponto e vírgula daqui para não quebrar o seu objeto pai
+
+    };
+
+    let usuario = {
+      nome: "",
+      xp: 0,
+      nivel: 1,
+      streak: 1,
+      conquistas: [1]
+    };
+
+    let licoesAtuais = [];
+    let indiceAtual = 0;
+    let respostaSilabas = [];
+    let opcaoQuizSelecionada = null;
+    let respondido = false;
+    let confirmCallback = null;
+
+    let tempoRestante = 15 * 60;
+    let timerRodando = false;
+    let timerInterval = null;
+
+    const frasesCapi = [
+      "Bora programar? 🦫",
+      "Cada erro é um aprendizado! 💡",
+      "Foco total na missão! 🚀",
+      "XP acumulado é progresso! 🧠"
+    ];
+
+    window.onload = () => {
+      const dadosSalvos = localStorage.getItem('novatec_v5_user');
+      if (dadosSalvos) {
+        usuario = JSON.parse(dadosSalvos);
+        document.getElementById('auth-overlay').classList.add('hidden');
+        atualizarInterfaceUsuario();
+      }
+      mudarFraseCapi();
+    };
+
+    /* SISTEMA DE TOAST E MODAIS CUSTOMIZADOS (SUBSTITUI ALERTS) */
+    function mostrarToast(mensagem) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-msg';
+      toast.innerHTML = `<span>⚡</span> <div>${mensagem}</div>`;
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 4000);
+    }
+
+    function abrirModalConfirmacao(titulo, mensagem, callback) {
+      document.getElementById('confirm-title').innerText = titulo;
+      document.getElementById('confirm-msg').innerText = mensagem;
+      confirmCallback = callback;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function fecharModalConfirmacao(resultado) {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmCallback) {
+        confirmCallback(resultado);
+        confirmCallback = null;
+      }
+    }
+
+    function fecharModalConclusao() {
+      document.getElementById('congratulations-modal').classList.add('hidden');
+      fecharLicao();
+    }
+
+    function mudarFraseCapi() {
+      const el = document.getElementById('capi-speech');
+      if (el) {
+        const i = Math.floor(Math.random() * frasesCapi.length);
+        el.innerText = frasesCapi[i];
+      }
+    }
+
+    function criarOuCarregarConta() {
+      const nomeInput = document.getElementById('username-input').value.trim();
+      if (!nomeInput) {
+        mostrarToast("⚠️ Por favor, digite um nome de usuário!");
+        return;
+      }
+
+      usuario.nome = nomeInput;
+      salvarProgresso();
+      document.getElementById('auth-overlay').classList.add('hidden');
+      atualizarInterfaceUsuario();
+      mostrarToast(`Bem-vindo, ${usuario.nome}!🚀`);
+    }
+
+    function trocarConta() {
+      abrirModalConfirmacao(
+        "Trocar de Conta",
+        "Deseja sair do perfil atual? Seu progresso continuará salvo.",
+        (confirmado) => {
+          if (confirmado) {
+            localStorage.removeItem('novatec_v5_user');
+            location.reload();
+          }
+        }
+      );
+    }
+
+    function salvarProgresso() {
+      usuario.nivel = Math.floor(usuario.xp / 50) + 1;
+      
+      if (usuario.xp >= 50 && !usuario.conquistas.includes(2)) usuario.conquistas.push(2);
+      if (usuario.nivel >= 2 && !usuario.conquistas.includes(3)) usuario.conquistas.push(3);
+      if (usuario.xp >= 200 && !usuario.conquistas.includes(4)) usuario.conquistas.push(4);
+
+      localStorage.setItem('novatec_v5_user', JSON.stringify(usuario));
+      atualizarInterfaceUsuario();
+    }
+
+    function atualizarInterfaceUsuario() {
+      document.getElementById('user-display-name').innerText = usuario.nome;
+      document.getElementById('xp-display').innerText = usuario.xp;
+      document.getElementById('streak-display').innerText = usuario.streak;
+      document.getElementById('level-display').innerText = usuario.nivel;
+
+      const xpNoNivelAtual = usuario.xp % 50;
+      const pctXp = (xpNoNivelAtual / 50) * 100;
+      document.getElementById('xp-bar-fill').style.width = `${pctXp}%`;
+      document.getElementById('xp-progress-text').innerText = `${xpNoNivelAtual} / 50 XP`;
+
+      usuario.conquistas.forEach(id => {
+        const el = document.getElementById(`badge-${id}`);
+        if (el) el.classList.add('unlocked');
+      });
+    }
+
+    /* TIMER FOCO TDAH */
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerRodando) {
+        clearInterval(timerInterval);
+        timerRodando = false;
+        btn.innerText = "Retomar Timer";
+        mostrarToast("Timer pausado.");
+      } else {
+        timerRodando = true;
+        btn.innerText = "Pausar";
+        mostrarToast("Sessão de Foco Iniciada! ⏱️");
+        timerInterval = setInterval(() => {
+          if (tempoRestante > 0) {
+            tempoRestante--;
+            const mins = Math.floor(tempoRestante / 60).toString().padStart(2, '0');
+            const segs = (tempoRestante % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${mins}:${segs}`;
+          } else {
+            clearInterval(timerInterval);
+            mostrarToast("⏰ Sessão de Foco Concluída! Faça uma pausa de 5 minutos.");
+          }
+        }, 1000);
+      }
+    }
+
+    /* SINTETIZADOR DE ÁUDIO */
+    function emitirSom(tipo) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (tipo === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } else if (tipo === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          osc.frequency.setValueAtTime(1040, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.4);
+        } else if (tipo === 'err') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, ctx.currentTime);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch(e) {}
+    }
+
+    function falar(texto) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(texto);
+        msg.lang = 'pt-BR';
+        msg.rate = 0.95;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    /* GERENCIADOR DE DESAFIOS */
+    function iniciarCategoria(cat) {
+      licoesAtuais = bancoDesafios[cat] || bancoDesafios.tecnologia;
+      indiceAtual = 0;
+      document.getElementById('lesson-screen').classList.remove('hidden');
+      montarLicao();
+    }
+
+    function fecharLicao() {
+      emitirSom('click');
+      document.getElementById('lesson-screen').classList.add('hidden');
+      mudarFraseCapi();
+    }
+
+    function montarLicao() {
+      respondido = false;
+      respostaSilabas = [];
+      opcaoQuizSelecionada = null;
+
+      const licao = licoesAtuais[indiceAtual];
+      
+      const pct = (indiceAtual / licoesAtuais.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('task-icon').innerText = licao.icone;
+      document.getElementById('task-question-text').innerText = licao.pergunta || "Forme a resposta correta:";
+
+      const targetDrop = document.getElementById('target-drop');
+      const quizContainer = document.getElementById('quiz-container');
+      const optionsGrid = document.getElementById('options-grid');
+      const pronounceBtn = document.getElementById('pronounce-btn');
+
+      targetDrop.innerHTML = '';
+      quizContainer.innerHTML = '';
+      optionsGrid.innerHTML = '';
+
+      if (licao.tipo === "silabas" || licao.tipo === "sequencia") {
+        targetDrop.classList.remove('hidden');
+        quizContainer.classList.add('hidden');
+        pronounceBtn.classList.remove('hidden');
+
+        document.getElementById('task-type-label').innerText = licao.tipo === "sequencia" ? "Lógica & Blocos" : "Formação de Palavra";
+
+        let itensEmbaralhados = licao.tipo === "sequencia" ? [...licao.blocosAlternativos].sort(() => Math.random() - 0.5) : [...licao.silabas].sort(() => Math.random() - 0.5);
+
+        itensEmbaralhados.forEach((item, idx) => {
+          const chip = document.createElement('button');
+          chip.className = 'block-chip';
+          chip.innerText = item;
+          chip.id = `chip-${idx}`;
+          chip.onclick = () => selecionarItem(item, `chip-${idx}`);
+          optionsGrid.appendChild(chip);
+        });
+
+      } else if (licao.tipo === "quiz") {
+        targetDrop.classList.add('hidden');
+        quizContainer.classList.remove('hidden');
+        pronounceBtn.classList.add('hidden');
+
+        document.getElementById('task-type-label').innerText = "Quiz Conceitual";
+
+        licao.opcoes.forEach((optText, idx) => {
+          const btnOpt = document.createElement('button');
+          btnOpt.className = 'quiz-option-btn';
+          btnOpt.innerHTML = `<span style="color:var(--primary-neon)">${String.fromCharCode(65 + idx)}.</span> ${optText}`;
+          btnOpt.onclick = () => selecionarOpcaoQuiz(idx, btnOpt);
+          quizContainer.appendChild(btnOpt);
+        });
+      }
+
+      resetarStatus();
+    }
+
+    function selecionarItem(valor, elementId) {
+      if (respondido) return;
+
+      emitirSom('click');
+      falar(valor);
+
+      document.getElementById(elementId).classList.add('used');
+      respostaSilabas.push({ valor, elementId });
+
+      const targetDrop = document.getElementById('target-drop');
+      const btnSlot = document.createElement('button');
+      btnSlot.className = 'block-chip';
+      btnSlot.innerText = valor;
+      btnSlot.onclick = () => removerItem(elementId, btnSlot);
+
+      targetDrop.appendChild(btnSlot);
+      document.getElementById('check-btn').disabled = false;
+    }
+
+    function removerItem(elementId, slotRef) {
+      if (respondido) return;
+
+      emitirSom('click');
+      document.getElementById(elementId).classList.remove('used');
+      respostaSilabas = respostaSilabas.filter(item => item.elementId !== elementId);
+      slotRef.remove();
+
+      if (respostaSilabas.length === 0) {
+        document.getElementById('check-btn').disabled = true;
+      }
+    }
+
+    function selecionarOpcaoQuiz(index, elementRef) {
+      if (respondido) return;
+
+      emitirSom('click');
+      opcaoQuizSelecionada = index;
+
+      const todosBotoes = document.querySelectorAll('.quiz-option-btn');
+      todosBotoes.forEach(b => b.classList.remove('selected'));
+
+      elementRef.classList.add('selected');
+      document.getElementById('check-btn').disabled = false;
+    }
+
+    function validar() {
+      if (respondido) {
+        proximaOuFim();
+        return;
+      }
+
+      respondido = true;
+      const licao = licoesAtuais[indiceAtual];
+      const feedbackBox = document.getElementById('feedback-box');
+      const btn = document.getElementById('check-btn');
+
+      feedbackBox.style.display = "block";
+      let acertou = false;
+
+      if (licao.tipo === "silabas") {
+        const palavraMontada = respostaSilabas.map(i => i.valor).join('');
+        acertou = (palavraMontada === licao.palavra);
+      } else if (licao.tipo === "sequencia") {
+        const sequenciaMontada = respostaSilabas.map(i => i.valor).join(' ');
+        acertou = (sequenciaMontada === licao.respostaCorreta);
+      } else if (licao.tipo === "quiz") {
+        acertou = (opcaoQuizSelecionada === licao.correta);
+      }
+
+      if (acertou) {
+        emitirSom('win');
+        falar("Excelente! Você acertou!");
+
+        usuario.xp += 15;
+        salvarProgresso();
+
+        feedbackBox.className = "feedback-msg correct";
+        feedbackBox.innerText = "⚡ Excelente! Resposta correta (+15 XP)";
+
+        btn.innerText = "PRÓXIMO DESAFIO";
+        btn.style.background = "var(--accent-green)";
+
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 50, spread: 70, origin: { y: 0.7 } });
+        }
+      } else {
+        emitirSom('err');
+        feedbackBox.className = "feedback-msg wrong";
+        
+        let dicaResposta = licao.palavra || licao.respostaCorreta || licao.opcoes[licao.correta];
+        feedbackBox.innerText = `💡 Ops! A resposta correta é: ${dicaResposta}`;
+
+        btn.innerText = "CONTINUAR";
+        btn.style.background = "var(--accent-red)";
+      }
+    }
+
+    function resetarStatus() {
+      document.getElementById('feedback-box').style.display = "none";
+      const btn = document.getElementById('check-btn');
+      btn.innerText = "VERIFICAR RESPOSTA";
+      btn.disabled = true;
+      btn.style.background = "var(--primary-neon)";
+    }
+
+    function proximaOuFim() {
+      if (indiceAtual < licoesAtuais.length - 1) {
+        indiceAtual++;
+        montarLicao();
+      } else {
+        document.getElementById('congratulations-modal').classList.remove('hidden');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 100, spread: 100, origin: { y: 0.5 } });
+        }
+      }
+    }
+
+    function falarDica() {
+      const licao = licoesAtuais[indiceAtual];
+      if (licao.palavra) falar(licao.palavra);
+      else if (licao.respostaCorreta) falar(licao.respostaCorreta);
+    }
+  </script>
+</body>
+</html>
